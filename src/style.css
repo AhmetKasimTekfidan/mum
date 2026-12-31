@@ -75,13 +75,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @media (max-width: 700px) { .yazi { padding: 20px 20px 18px; } .yazi::before { inset: -44px -46px -44px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(var(--hk), .88), rgba(var(--hk), .74) 62%, rgba(var(--hk), 0)); } .yazi h2, .gor-yazi h2 { font-size: 40px; } .yazi p, .gor-yazi p { font-size: 16.5px; } .yazi.kucuk p { font-size: 26px; } .gor-yazi p.el { font-size: 28px; } .gor-yazi .dize { font-size: 25px; } }
 @media (max-height: 460px) { .yazi { bottom: 0; width: min(600px, 62vw); padding: 14px 30px 12px; } .yazi h2 { font-size: 30px; } .yazi p { font-size: 14px; line-height: 1.3; margin-top: 3px; } .yazi.kucuk p { font-size: 22px; } .eylem { margin-top: 6px; min-height: 44px; padding: 6px 16px; } .gor { grid-template-rows: 1fr; grid-template-columns: 1.25fr 1fr; align-items: center; } .gor-sahne { height: 100%; } .gor-yazi h2 { font-size: 34px; } .gor-yazi p { font-size: 14.5px; line-height: 1.35; } .gor-yazi .dize { font-size: 22px; } }
 
-/* şarkının oynatıcısı: köşede küçük bir ekran (içerik büyük çizilip küçültülür, düğmeleri çalışır) */
-.tv { --en: 304px; --boy: 200px; --olcek: .58; position: absolute; top: calc(66px + var(--ust)); left: calc(14px + var(--sol)); width: calc(var(--en) * var(--olcek) + 8px); height: calc(var(--boy) * var(--olcek) + 8px); padding: 4px; background: #17120f; border-radius: 9px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transform: translateX(-20px); transition: .8s; }
-#ui > .tv.acik { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
-.tv iframe, .tv > div { width: var(--en); height: var(--boy); border: 0; border-radius: 8px; display: block; transform: scale(var(--olcek)); transform-origin: 0 0; }
-.tv p { position: absolute; left: 0; top: 100%; width: max-content; max-width: 210px; margin-top: 6px; color: #fff; font: 600 20px/1.1 Caveat, cursive; text-shadow: 0 1px 8px rgba(var(--hk), 1); }
-.tv.bekle p::before { content: 'Şarkı için oynat düğmesine bas'; }
-@media (max-width: 700px), (max-height: 460px) { .tv { --en: 240px; --olcek: .46; } }
+/* çalan şarkının adı */
+.calan { position: absolute; top: calc(21px + var(--ust)); left: calc(68px + var(--sol)); max-width: calc(100vw - 180px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 14px; line-height: 26px; text-decoration: none; text-shadow: 0 1px 8px rgba(var(--hk), 1); opacity: 0; transition: opacity .8s; }
+#ui > .calan.acik { opacity: .85; pointer-events: auto; } .calan:hover { text-decoration: underline; }
 
 #yukle { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 12px; background: #aeb5bf; color: #20242c; transition: opacity 1.3s; } #yukle.git { opacity: 0; pointer-events: none; }
 #yukle b { font: 600 96px/.8 Caveat, cursive; } #yukle span { font-size: 17px; }

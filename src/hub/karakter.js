@@ -27,9 +27,9 @@ function olc() {
 const tuyMalz = new Map();
 function malz(ad, renk) {
   const k = ad + renk; if (tuyMalz.has(k)) return tuyMalz.get(k); const f = ad !== 'Duz';
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: Array.isArray(renk) ? new THREE.Color(...renk) : renk, roughness: f ? 0.95 : 0.42, normalMap: f ? (ad === 'Kumas' ? ince : kumas) : null, envMapIntensity: f ? 0.7 : 1 }); if (f) m.normalScale.setScalar(ad === 'Kumas' ? 0.5 : 0.9);
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, color: Array.isArray(renk) ? new THREE.Color(...renk) : renk, roughness: f ? 0.95 : 0.42, normalMap: f ? (ad === 'Kumas' ? ince : kumas) : null, envMapIntensity: f ? 0.7 : 1 }); if (f) m.normalScale.setScalar(ad === 'Kumas' ? 0.15 : 0.3);
   // kumaş kenarındaki yumuşak tüy ışığı
-  if (f) m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float tuy=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=(diffuseColor.rgb*2.2+vec3(.012))*tuy*irradianceTuy();\n#include <opaque_fragment>').replace('void main() {', 'vec3 irradianceTuy(){return ambientLightColor+vec3(.55);}\nvoid main() {'); };
+  if (f) m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float tuy=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=(diffuseColor.rgb*.9+vec3(.003))*tuy*irradianceTuy();\n#include <opaque_fragment>').replace('void main() {', 'vec3 irradianceTuy(){return ambientLightColor+vec3(.55);}\nvoid main() {'); };
   tuyMalz.set(k, m); return m;
 }
 const NP = 13, SEG = 0.062, q1 = new THREE.Quaternion(), eu = new THREE.Euler();

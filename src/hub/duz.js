@@ -2,7 +2,7 @@
 import { TABLOLAR, KARELER } from '../content/memories.js';
 import { fotoURL } from '../content/foto.js';
 import { input } from '../core/input.js';
-import { save, persist } from '../core/save.js';
+import { save } from '../core/save.js';
 import { sfx } from '../core/audio.js';
 import { SAHNE } from '../content/sahne.js';
 import { HAVA } from './hava.js';
@@ -73,7 +73,7 @@ export async function createHub(cv) {
     resize(w, h) { W = w; Hh = h; dpr = Math.min(devicePixelRatio || 1, 1.5, 1800 / Math.max(w, h)); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); layout(); },
     start() { S.mode = 'yuru'; }, get focus() { return S.mode === 'yuru' ? S.focus : null; },
     get hava() { return HAVA[S.dive ? SAHNE[S.dive.f.foto][0] : S.focus?.foto ? SAHNE[S.focus.foto][0] : S.focus?.cake || S.mode === 'final' ? 'pasta' : 'bosluk']; },
-    dive(f, out = false) { if (out) { H.x = clamp(f.x * 0.45, -X, X); H.z = f.z + 2.1; H.vx = H.vz = 0; save.z = H.z; persist(); S.focus = f; } S.mode = 'dal'; return new Promise((res) => { S.dive = { f, k: 0, out, res }; }); },
+    dive(f, out = false) { if (out) { H.x = clamp(f.x * 0.45, -X, X); H.z = f.z + 2.1; H.vx = H.vz = 0; save.z = H.z; S.focus = f; } S.mode = 'dal'; return new Promise((res) => { S.dive = { f, k: 0, out, res }; }); },
     cer: {
       begin(n) { S.mode = 'final'; S.nightT = 1; H.vx = H.vz = 0; H.x = dar ? -0.9 : -1.5; H.z = SON + 2; H.dir = 1; S.guests = Math.max(5, n); mumlar.forEach((m) => { m.lit = 0; }); },
       light(i) { mumlar[i].lit = 1; sfx('tik'); },

@@ -18,6 +18,7 @@ export const audio = {
     if (ac.state === 'suspended') ac.resume();
   },
   get muted() { return muted; },
+  get cikis() { return out; },
   setMuted(m) { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : 0.8, ac.currentTime, 0.05); },
 };
 

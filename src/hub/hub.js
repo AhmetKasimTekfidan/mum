@@ -9,7 +9,7 @@ import { nesne, ahsapM, M, birlestir, katman } from './nesne.js';
 import { createCevre, SIS, sisU, gurultuDoku } from './cevre.js';
 import { insan, karakterYukle } from './karakter.js';
 import { input } from '../core/input.js';
-import { save, persist } from '../core/save.js';
+import { save } from '../core/save.js';
 import { sfx } from '../core/audio.js';
 
 const ADIM = 10.5, ILK = -9, SON = ILK - 13 * ADIM - 5;
@@ -53,7 +53,7 @@ const PB = [[0, -0.02], [0, 0.03], [0.018, 0.045], [0.03, 0.036], [0.055, 0.05],
 export async function createHub(renderer, { mobil = false } = {}) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.1, 260);
   const [cevre, sizes] = await Promise.all([createCevre(renderer, scene, cam, { mobil }), fetch('./foto/olcu.json').then((r) => r.json()), karakterYukle()]);
-  const hero = insan({ atki: '#6a0c0a', ust: [0.72, 0.68, 0.6] }); scene.add(hero, hero.kuyruk); hero.S.adim = (h) => { if (S.mode === 'yuru') sfx('adim', h); };
+  const hero = insan({ atki: '#6a0c0a', ust: [1, 0.95, 0.85] }); scene.add(hero, hero.kuyruk); hero.S.adim = (h) => { if (S.mode === 'yuru') sfx('adim', h); };
   const H = { x: 0, z: Math.min(2, save.z || 2), vx: 0, vz: 0, ry: Math.PI, wr: 0, sp: 0 };
 
   // ---- tablolar ----
@@ -185,7 +185,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
     resize(w, h) { cam.aspect = w / h; layout(); cevre.boyut(w, h, renderer.getPixelRatio()); }, seviye(n) { cevre.seviye(n); if (cevre.S.w) cevre.boyut(cevre.S.w, cevre.S.h, renderer.getPixelRatio()); },
     start() { S.mode = 'yuru'; H.ry = Math.PI; first = false; }, get focus() { return S.mode === 'yuru' ? S.focus : null; },
     dive(f, out = false) {
-      const sx = -Math.sign(f.g.position.x); if (out) { H.x = Math.max(-(X - 1.55), Math.min(X - 1.55, f.g.position.x + f.n.x * (f.big ? 2.5 : 1.7))); H.z = f.g.position.z + f.n.z * (f.big ? 2.3 : 1.5); H.vx = H.vz = H.wr = 0; save.z = H.z; persist(); S.focus = f; S.yaw = sx * 0.5; }
+      const sx = -Math.sign(f.g.position.x); if (out) { H.x = Math.max(-(X - 1.55), Math.min(X - 1.55, f.g.position.x + f.n.x * (f.big ? 2.5 : 1.7))); H.z = f.g.position.z + f.n.z * (f.big ? 2.3 : 1.5); H.vx = H.vz = H.wr = 0; save.z = H.z; S.focus = f; S.yaw = sx * 0.5; }
       return new Promise((res) => { const p = out ? V(H.x * 0.9 + Math.sin(S.yaw) * 4.6, 1.85, H.z + Math.cos(S.yaw) * 4.6) : camP.clone(), l = out ? V(H.x * 0.9, 1.5, H.z - 1.5).lerp(f.g.position, 0.5) : camL.clone(); S.dive = { f, k: 0, p, l, out, res: () => { if (out) { S.mode = 'yuru'; S.dive = null; } res(); } }; S.mode = 'dal'; });
     },
     cer: {
