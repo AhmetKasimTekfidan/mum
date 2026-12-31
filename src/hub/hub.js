@@ -173,7 +173,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
 
   function camera(dt) {
     let p, l, k = S.t - S.cev < 0.4 ? 9 : 3.2; const dar = cam.aspect < 0.85, t = S.t;
-    if (S.mode === 'giris') { const a = Math.sin(t * 0.11) * 0.16; p = V(H.x + (dar ? 0.25 : -0.95) + a, dar ? 1.5 : 1.32, H.z + (dar ? 4.6 : 3.5)); l = V(H.x + (dar ? 0.15 : -0.85), dar ? 1.95 : 1.12, H.z); H.ry = 0.18; }
+    if (S.mode === 'giris') { const a = Math.sin(t * 0.11) * 0.16; p = V(H.x + (dar ? 0.25 : -0.95) + a, dar ? 1.5 : 1.32, H.z + (dar ? 5.2 : 3.5)); l = V(H.x + (dar ? 0.15 : -0.85), dar ? 2.45 : 1.12, H.z); H.ry = 0.18; }
     else if (S.mode === 'dal') { const f = S.dive.f; S.dive.k = Math.min(1, S.dive.k + dt / (f.big ? 1.35 : 1.1)); const e = S.dive.k ** 2.2, c = f.g.position, fit = Math.max(0.3, Math.min(f.h, f.w / cam.aspect) / 2 / Math.tan(cam.fov * Math.PI / 360) * 0.97), end = c.clone().addScaledVector(f.n, fit); p = S.dive.p.clone().lerp(end, S.dive.out ? 1 - e : e); l = S.dive.l.clone().lerp(c, S.dive.out ? 1 - e : Math.min(1, e * 1.6)); cam.position.copy(p); cam.lookAt(l); camP.copy(p); camL.copy(l); if (S.dive.k >= 1 && !S.dive.fin) { S.dive.fin = true; S.dive.res(); } return; }
     else if (S.mode === 'final') { const a = Math.sin((t - S.f0) * 0.12) * 0.5, R = dar ? 9.4 : 7.4; p = V(Math.sin(a) * R, dar ? 3.4 : 2.9, SON + Math.cos(a) * R); l = V(0, dar ? 1.5 : 1.85, SON); k = 1.3; }
     else {
