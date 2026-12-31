@@ -12,7 +12,7 @@ export const MEKTUP = {
     'Buradaki fotoğrafların çoğu bulanık, yamuk ya da birinin dili dışarıda. Hiçbirini değiştirmeyiz.',
     'Mumları üfledin ama ışık bizde kaldı. Nice yaşlara kardeşim.',
   ],
-  imza: 'Fotoğraflardaki herkes',
+  imza: 'Chocolate Boys ve fotoğraflardaki herkes',
   sonNot: '17. yaşın kutlu olsun kardeşim',
 };
 
