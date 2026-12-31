@@ -75,14 +75,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @media (max-width: 700px) { .yazi { padding: 20px 20px 18px; } .yazi::before { inset: -44px -46px -44px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(var(--hk), .88), rgba(var(--hk), .74) 62%, rgba(var(--hk), 0)); } .yazi h2, .gor-yazi h2 { font-size: 40px; } .yazi p, .gor-yazi p { font-size: 16.5px; } .yazi.kucuk p { font-size: 26px; } .gor-yazi p.el { font-size: 28px; } .gor-yazi .dize { font-size: 25px; } }
 @media (max-height: 460px) { .yazi { bottom: 0; width: min(600px, 62vw); padding: 14px 30px 12px; } .yazi h2 { font-size: 30px; } .yazi p { font-size: 14px; line-height: 1.3; margin-top: 3px; } .yazi.kucuk p { font-size: 22px; } .eylem { margin-top: 6px; min-height: 44px; padding: 6px 16px; } .gor { grid-template-rows: 1fr; grid-template-columns: 1.25fr 1fr; align-items: center; } .gor-sahne { height: 100%; } .gor-yazi h2 { font-size: 34px; } .gor-yazi p { font-size: 14.5px; line-height: 1.35; } .gor-yazi .dize { font-size: 22px; } }
 
-/* pastanın yanındaki ekran */
-.tv { position: absolute; top: calc(64px + var(--ust)); left: calc(14px + var(--sol)); width: 272px; height: 216px; padding: 8px; background: #17120f; border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); opacity: 0; visibility: hidden; transform: translateX(-26px) rotate(-3deg); transition: .8s; }
-#ui > .tv.acik { opacity: 1; visibility: visible; transform: rotate(-1.5deg); pointer-events: auto; }
-.tv iframe, .tv > div { width: 100%; height: 100%; border: 0; border-radius: 6px; display: block; }
-.tv p { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; text-align: center; color: #fff; font: 600 23px/1.1 Caveat, cursive; text-shadow: 0 1px 8px rgba(var(--hk), 1); }
+/* şarkının oynatıcısı: köşede küçük bir ekran (içerik büyük çizilip küçültülür, düğmeleri çalışır) */
+.tv { --en: 304px; --boy: 200px; --olcek: .58; position: absolute; top: calc(66px + var(--ust)); left: calc(14px + var(--sol)); width: calc(var(--en) * var(--olcek) + 8px); height: calc(var(--boy) * var(--olcek) + 8px); padding: 4px; background: #17120f; border-radius: 9px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transform: translateX(-20px); transition: .8s; }
+#ui > .tv.acik { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.tv iframe, .tv > div { width: var(--en); height: var(--boy); border: 0; border-radius: 8px; display: block; transform: scale(var(--olcek)); transform-origin: 0 0; }
+.tv p { position: absolute; left: 0; top: 100%; width: max-content; max-width: 210px; margin-top: 6px; color: #fff; font: 600 20px/1.1 Caveat, cursive; text-shadow: 0 1px 8px rgba(var(--hk), 1); }
 .tv.bekle p::before { content: 'Şarkı için oynat düğmesine bas'; }
-@media (max-width: 700px) { .tv { top: auto; left: auto; right: calc(8px + var(--sag)); bottom: calc(8px + var(--ic)); width: 206px; height: 206px; padding: 3px; } #ui > .tv.acik { transform: none; } .tv p { top: auto; bottom: 100%; margin: 0 0 6px; } [data-mod=hub] .yazi { bottom: calc(206px + var(--ic)) !important; } .gor { padding-bottom: calc(208px + var(--ic)); } .gor-yazi { padding-bottom: 8px; } .ufle-kutu { bottom: calc(230px + var(--ic)) !important; } }
-@media (max-height: 460px) { .tv { width: 210px; height: 206px; padding: 3px; } }
+@media (max-width: 700px), (max-height: 460px) { .tv { --en: 240px; --olcek: .46; } }
 
 #yukle { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 12px; background: #aeb5bf; color: #20242c; transition: opacity 1.3s; } #yukle.git { opacity: 0; pointer-events: none; }
 #yukle b { font: 600 96px/.8 Caveat, cursive; } #yukle span { font-size: 17px; }
@@ -96,14 +95,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 #dokun { position: fixed; inset: 0; pointer-events: none; display: none; }
 #dokun.acik { display: block; }
-.cubuk-alan { position: absolute; left: 0; bottom: 0; width: 50%; height: min(52%, 330px); pointer-events: auto; touch-action: none; }
-.cubuk { position: absolute; left: calc(84px + var(--sol)); top: calc(100% - 96px - var(--ic)); width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; border: 2.5px solid rgba(120, 112, 130, .55); background: rgba(255, 255, 255, .28); }
-.cubuk i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(33, 29, 39, .62); }
-[data-mod=hub] .cubuk-alan { width: 100%; height: 38%; }
-[data-mod=hub] .cubuk { opacity: .5; } [data-mod=hub] .cubuk.aktif { opacity: 1; }
+.cubuk-alan { position: absolute; left: 0; bottom: 0; width: 52%; height: 58%; pointer-events: auto; touch-action: none; }
+.cubuk { position: absolute; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .14); opacity: 0; transition: opacity .18s; pointer-events: none; }
+.cubuk i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255, 255, 255, .72); }
+.cubuk.aktif { opacity: 1; }
 [data-mod=kart] #dokun, [data-mod=giris] #dokun, [data-mod=final] #dokun { display: none; }
-@media (pointer: coarse) and (orientation: portrait) { [data-mod=hub] .yazi { bottom: calc(150px + var(--ic)); } }
-@media (pointer: coarse) and (orientation: landscape) { [data-mod=hub] .cubuk-alan { width: 40%; height: 60%; } [data-mod=hub] .yazi { left: 56%; } }
 
 .final { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 1s; overflow: hidden; }
 .final.acik { opacity: 1; }

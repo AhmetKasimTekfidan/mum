@@ -104,7 +104,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
   const smoke = Array.from({ length: 13 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#cfc8d6', transparent: true, opacity: 0, depthWrite: false, fog: false })); s.layers.set(1); scene.add(s); s.t = 9; return s; });
 
   // ---- durum ----
-  const S = { mode: 'giris', t: 0, yaw: 0, off: 0, focus: null, dive: null, party: 0, gece: 0, tutku: 0 }; const camP = V(3, 1.6, 6), camL = V(0, 1.2, 0); let first = true;
+  const S = { mode: 'giris', t: 0, yaw: 0, off: 0, focus: null, dive: null, party: 0, gece: 0, tutku: 0, offH: 0, dik: 0, dikH: 0, cev: -9 }; const camP = V(3, 1.6, 6), camL = V(0, 1.2, 0); let first = true;
   const isDone = (i) => save.done.includes(TABLOLAR[i].id); const UK = [[3.5, 2.6, 1.3], [3.4, 0.45, 0.28], [0.9, 1.7, 0.55], [0.55, 0.4, 0.2], [9, 6, 2.6], [1.2, 2, 2.6], [2.2, 1.2, 0.4]];
   function refresh() { const n = save.done.length; cs.forEach((c, k) => { c.visible = k < n; }); secs.forEach((s) => { s.done = isDone(s.i); s.candle.visible = s.done; if (s.done && !s.pal) { s.pal = insan({ tip: 'arkadas', atki: s.t.renk[0], ust: UK[s.i % UK.length], faz: s.i * 0.7 }); s.pal.rotation.y = -s.side * 0.9; scene.add(s.pal, s.pal.kuyruk); if (s.palP) s.pal.position.copy(s.palP); } if (s.pal) s.pal.visible = s.done; }); }
   layout(); refresh();
@@ -131,11 +131,11 @@ export async function createHub(renderer, { mobil = false } = {}) {
   }
 
   function update(dt) {
-    S.t += dt; const t = S.t, walk = S.mode === 'yuru'; let ix = 0, iy = 0; if (walk) { ix = input.x; iy = input.y; if (input.ptr.down && !input.touch) S.off = Math.max(-1.2, Math.min(1.2, S.off - input.ptr.dx * 0.004)); }
-    const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; } const yaw = S.yaw + S.off, kos = input.held('c') || (input.touch && il > 0.97), sp = kos ? 5.3 : 2.35;
+    S.t += dt; const t = S.t, walk = S.mode === 'yuru'; let ix = 0, iy = 0; if (walk) { ix = input.x; iy = input.y; if (input.ptr.down && (input.ptr.dx || input.ptr.dy)) { const h = input.touch ? 0.0042 : 0.0036; S.cev = t; S.offH = Math.max(-2.6, Math.min(2.6, S.offH - input.ptr.dx * h)); S.dikH = Math.max(-0.45, Math.min(0.6, S.dikH + input.ptr.dy * h * 0.6)); } } S.off = damp(S.off, S.offH, 9, dt); S.dik = damp(S.dik, S.dikH, 9, dt);
+    const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; } const yaw = S.yaw + S.off, sp = input.held('c') ? 4.7 : input.touch ? 2.1 + 1.5 * yum(0.86, 1, il) : 2.35;
     const wx = (ix * Math.cos(yaw) + iy * Math.sin(yaw)) * sp, wz = (iy * Math.cos(yaw) - ix * Math.sin(yaw)) * sp, iv = il > 0.1 ? 4.2 : 6.5; H.vx = damp(H.vx, wx, iv, dt); H.vz = damp(H.vz, wz, iv, dt);
     // önce dönülür, sonra yürünür: hız gövdenin baktığı yöne akar
-    H.sp = Math.hypot(H.vx, H.vz); let d = 0; if (il > 0.1) { d = aci(Math.atan2(wx, wz) - H.ry); } H.wr = damp(H.wr, d * 6.2, 9, dt); H.ry += H.wr * dt; const uy = Math.max(0.25, Math.cos(d)); if (walk || S.mode === 'dal') { H.x += H.vx * uy * dt; H.z += H.vz * uy * dt; } if (il > 0.1) S.off = damp(S.off, 0, 1.2, dt);
+    H.sp = Math.hypot(H.vx, H.vz); let d = 0; if (il > 0.1) { d = aci(Math.atan2(wx, wz) - H.ry); } H.wr = damp(H.wr, d * 6.2, 9, dt); H.ry += H.wr * dt; const uy = Math.max(0.25, Math.cos(d)); if (walk || S.mode === 'dal') { H.x += H.vx * uy * dt; H.z += H.vz * uy * dt; } if (t - S.cev > 1.4 && il > 0.1) { S.offH = damp(S.offH, 0, 0.45, dt); S.dikH = damp(S.dikH, 0, 0.45, dt); }
     if (walk) { const lim = X - 1.55; H.x = Math.max(-lim, Math.min(lim, H.x)); H.z = Math.max(SON + 2.9, Math.min(5, H.z)); }
     const near = walk ? nearest() : S.mode === 'dal' ? S.focus : null; if (walk) S.focus = near; let bak = Math.sin(t * 0.37) * 0.16, bakY = 0; if (near?.g) { bak = Math.max(-1.25, Math.min(1.25, aci(Math.atan2(near.g.position.x - H.x, near.g.position.z - H.z) - H.ry))); bakY = near.big ? 0.22 : 0; } else if (near?.cake) { bak = aci(Math.atan2(-H.x, SON - H.z) - H.ry); bakY = 0.3; } if (S.mode === 'giris') { bak = 0.15 + Math.sin(t * 0.5) * 0.1; bakY = 0.05; }
     hero.position.set(H.x, 0, H.z); hero.rotation.y = H.ry; hero.guncelle(dt, t, { hiz: H.sp * uy, donus: H.wr, bak, bakY, huzun: (1 - S.tutku) * (near?.g ? 0.35 : 0.8), dans: S.party });
@@ -159,18 +159,20 @@ export async function createHub(renderer, { mobil = false } = {}) {
   }
 
   function camera(dt) {
-    let p, l, k = 3.6; const dar = cam.aspect < 0.85, t = S.t;
+    let p, l, k = S.t - S.cev < 0.4 ? 9 : 3.2; const dar = cam.aspect < 0.85, t = S.t;
     if (S.mode === 'giris') { const a = Math.sin(t * 0.11) * 0.16; p = V(H.x + (dar ? 0.25 : -0.95) + a, dar ? 1.5 : 1.32, H.z + (dar ? 4.6 : 3.5)); l = V(H.x + (dar ? 0.15 : -0.85), dar ? 1.95 : 1.12, H.z); H.ry = 0.18; }
     else if (S.mode === 'dal') { const f = S.dive.f; S.dive.k = Math.min(1, S.dive.k + dt / (f.big ? 1.35 : 1.1)); const e = S.dive.k ** 2.2, c = f.g.position, fit = Math.max(0.3, Math.min(f.h, f.w / cam.aspect) / 2 / Math.tan(cam.fov * Math.PI / 360) * 0.97), end = c.clone().addScaledVector(f.n, fit); p = S.dive.p.clone().lerp(end, S.dive.out ? 1 - e : e); l = S.dive.l.clone().lerp(c, S.dive.out ? 1 - e : Math.min(1, e * 1.6)); cam.position.copy(p); cam.lookAt(l); camP.copy(p); camL.copy(l); if (S.dive.k >= 1 && !S.dive.fin) { S.dive.fin = true; S.dive.res(); } return; }
     else if (S.mode === 'final') { const a = Math.sin((t - S.f0) * 0.12) * 0.5, R = dar ? 9.4 : 7.4; p = V(Math.sin(a) * R, dar ? 3.4 : 2.9, SON + Math.cos(a) * R); l = V(0, dar ? 1.5 : 1.85, SON); k = 1.3; }
     else {
-      const f = S.focus; let fy = 0; if (f?.g) fy = -Math.sign(f.g.position.x) * 0.36; S.yaw = damp(S.yaw, fy, 2, dt); const y = S.yaw + S.off, R = f?.cake ? 6.4 : f?.big ? (dar ? 5.6 : 5) : f ? (dar ? 4.3 : 3.5) : (dar ? 4.9 : 4.1) + H.sp * 0.12; S.R = damp(S.R ?? R, R, 2, dt);
+      const f = S.focus; let fy = 0; if (f?.g) fy = -Math.sign(f.g.position.x) * 0.36; S.yaw = damp(S.yaw, fy, 1.1, dt); const y = S.yaw + S.off, R = f?.cake ? 6.4 : f?.big ? (dar ? 5.6 : 5) : f ? (dar ? 4.3 : 3.5) : (dar ? 4.9 : 4.1) + H.sp * 0.12; S.R = damp(S.R ?? R, R, 2, dt);
       p = V(H.x * 0.9 + Math.sin(y) * S.R + (f || dar ? 0 : 0.45), f?.cake ? 2.35 : f?.big ? 1.85 : 1.72, H.z + Math.cos(y) * S.R); l = V(H.x * 0.9 - Math.sin(y) * 2.6, f?.cake ? 1.55 : 1.3, H.z - Math.cos(y) * 2.6);
       if (f?.g) {
         // kahraman kenarda, fotoğraf ortada kalsın
         const c = f.g.position, dx = H.x - c.x, dz = H.z - c.z, u = Math.hypot(dx, dz) || 1, a = dx / u, b = dz / u; let sx = b, sz = -a; if (sx * c.x > 0) { sx = -sx; sz = -sz; } const yn = f.big ? (dar ? 0.75 : 1.5) : dar ? 0.92 : 1.0, gr = f.big ? Math.max(2.3, (dar ? 8.2 : 7) - u) : Math.max(1.7, (dar ? 5.2 : 4.5) - u);
-        p.set(H.x + a * gr + sx * yn, f.big ? 1.8 : 1.62, H.z + b * gr + sz * yn); l.set(c.x + a * 0.6 + sx * (dar ? 0 : 0.12), c.y - (dar ? (f.big ? 1.5 : 0.95) : f.big ? 0.3 : 0.3), c.z + b * 0.6 + sz * (dar ? 0 : 0.12)); k = 2.4;
-      } else if (f?.cake && dar) l.y = -0.15;
+        p.set(H.x + a * gr + sx * yn, f.big ? 1.8 : 1.62, H.z + b * gr + sz * yn); l.set(c.x + a * 0.6 + sx * (dar ? 0 : 0.12), c.y - (dar ? (f.big ? 1.05 : 0.62) : f.big ? 0.3 : 0.3), c.z + b * 0.6 + sz * (dar ? 0 : 0.12)); k = 1.9;
+        const dn = S.off * 0.55, cs2 = Math.cos(dn), sn = Math.sin(dn), qx = p.x - c.x, qz = p.z - c.z; p.x = c.x + qx * cs2 + qz * sn; p.z = c.z + qz * cs2 - qx * sn;
+      } else if (f?.cake && dar) l.y = 0.45;
+      p.y = Math.max(0.5, p.y + S.dik * (f?.g ? 1.2 : 2.2)); l.y -= S.dik * 0.8;
     }
     if (first) { camP.copy(p); camL.copy(l); first = false; } const e = 1 - Math.exp(-k * dt); camP.lerp(p, e); camL.lerp(l, e);
     // elde tutulan kameranın hafif salınımı

@@ -29,7 +29,7 @@ export async function createHub(cv) {
 
   function yakin() { let b = null, bd = 9; for (const f of frames) { const d = Math.hypot((f.x - H.x) * 0.55, f.z + (f.big ? 1.9 : 1.5) - H.z) - (f.big ? 0.8 : 0); if (d < (f.big ? 1.9 : 1.55) && d < bd) { bd = d; b = f; } } return H.z < SON + 5.4 ? { cake: true } : b; }
   function update(dt) {
-    S.t += dt; const yur = S.mode === 'yuru'; let ix = yur ? input.x : 0, iy = yur ? input.y : 0; const l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; } const sp = input.held('c') || (input.touch && l > 0.97) ? 7.4 : 5;
+    S.t += dt; const yur = S.mode === 'yuru'; let ix = yur ? input.x : 0, iy = yur ? input.y : 0; const l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; } const sp = input.held('c') ? 6.4 : input.touch ? 3.2 + 1.4 * Math.max(0, (l - 0.86) / 0.14) : 4.2;
     H.vx = damp(H.vx, ix * sp, 9, dt); H.vz = damp(H.vz, iy * sp, 9, dt); H.x += H.vx * dt; H.z += H.vz * dt; if (yur) { const m = X - 0.7; H.x = clamp(H.x, -m, m); H.z = clamp(H.z, SON + 2.9, 5); } H.sp = Math.hypot(H.vx, H.vz); if (Math.abs(H.vx) > 0.4) H.dir = Math.sign(H.vx); H.step += H.sp * dt; if (H.step > 1.15) { H.step = 0; if (yur) sfx('adim'); }
     if (yur) S.focus = yakin(); const f = S.focus; const final = S.mode === 'final'; cam.x = damp(cam.x, final || f?.cake ? 0 : f ? lerp(H.x, f.x, dar ? 0.72 : 0.45) : H.x * 0.8, 3, dt); cam.z = damp(cam.z, final ? SON + (dar ? 9.5 : 7.4) : H.z + (dar ? 6.6 : 5.6), 5, dt); S.night = damp(S.night, S.nightT, 1.5, dt); S.yukari = damp(S.yukari, f && !final ? 1 : 0, 3, dt);
     for (const s of secs) { const y = Math.max(0, 1 - Math.hypot(s.big.x - H.x, s.z - H.z) / 7.5); s.rev = damp(s.rev, s.done ? 1 : y * 0.7, 2.4, dt); }

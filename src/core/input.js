@@ -73,10 +73,10 @@ export function setPad(cfg) {
     const nub = document.createElement('i'); base.append(nub); zone.append(base); layer.append(zone);
     let id = null, cx = 0, cy = 0;
     const move = (e) => {
-      const R = 46; let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy) || 1;
+      const R = 54; let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy) || 1;
       const k = Math.min(1, d / R); dx = dx / d * k; dy = dy / d * k;
       nub.style.transform = `translate(${dx * R}px,${dy * R}px)`;
-      stick.x = Math.abs(dx) < 0.22 ? 0 : dx; stick.y = Math.abs(dy) < 0.22 ? 0 : dy;
+      stick.x = Math.abs(dx) < 0.16 ? 0 : dx; stick.y = Math.abs(dy) < 0.16 ? 0 : dy;
     };
     zone.addEventListener('pointerdown', (e) => {
       if (id !== null) return; id = e.pointerId; zone.setPointerCapture(id);
@@ -85,7 +85,7 @@ export function setPad(cfg) {
       base.style.left = `${cx - r.left}px`; base.style.top = `${cy - r.top}px`; base.classList.add('aktif'); move(e);
     });
     zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
-    const off = (e) => { if (e.pointerId !== id) return; id = null; stick.x = stick.y = 0; nub.style.transform = ''; base.classList.remove('aktif'); base.style.left = base.style.top = ''; };
+    const off = (e) => { if (e.pointerId !== id) return; id = null; stick.x = stick.y = 0; nub.style.transform = ''; base.classList.remove('aktif'); };
     zone.addEventListener('pointerup', off); zone.addEventListener('pointercancel', off);
   }
   return true;
