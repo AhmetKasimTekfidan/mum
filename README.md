@@ -8,7 +8,7 @@
 
 <p align="center">
   Bilgisayar, iPhone, Android · İndirme yok, tarayıcıda açılır · Kulaklık iyi olur<br>
-  <a href="#nasıl-gezilir">Nasıl gezilir?</a> · <a href="#kontroller">Kontroller</a> · <a href="#içinde-neler-var">İçinde neler var?</a> · <a href="#kendin-değiştir">Kendin değiştir</a> · <a href="#kaynaklar">Kaynaklar</a>
+  <a href="#nasıl-gezilir">Nasıl gezilir?</a> · <a href="#kontroller">Kontroller</a> · <a href="#koridorda-neler-var">Koridorda neler var?</a> · <a href="#kendin-değiştir">Kendin değiştir</a> · <a href="#kaynaklar">Kaynaklar</a>
 </p>
 
 Mum, Doruk'un 17. yaşı için yapılmış bir hediye. Sisin içinde lise fotoğraflarının arasından yürürsün, içlerine girersin, mum toplarsın. Koridorun sonunda bir pasta bekler.
@@ -40,7 +40,7 @@ Mum, Doruk'un 17. yaşı için yapılmış bir hediye. Sisin içinde lise fotoğ
 | İçine gir | E | Düğmeye dokun |
 | Fotoğrafı eğ | Fareyi gezdir ya da sürükle | Parmağınla sürükle |
 
-## İçinde neler var?
+## Koridorda neler var?
 
 <p align="center">
   <img src="gorseller/havalar.jpg" alt="Altı fotoğrafın yanındaki altı farklı hava" width="820">
