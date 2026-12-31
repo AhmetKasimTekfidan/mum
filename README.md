@@ -20,6 +20,6 @@ npm run build    # yayın dosyaları: dist/
 - 3B nesneler, dokular ve gökyüzü ışığı: [Poly Haven](https://polyhaven.com) (CC0)
 - Karakterin iskeleti ve hareketleri: Mixamo X Bot, dans: Mixamo Michelle ([three.js](https://github.com/mrdoob/three.js) örneklerinden)
 - Görüntü motoru: [three.js](https://threejs.org) (MIT)
-- Şarkılar siteye konmaz: Apple Music'teki 30 saniyelik resmi önizlemeler doğrudan Apple'dan çalar
+- Şarkılar siteye konmaz: YouTube'daki resmi kayıtlardan resmi oynatıcıyla, o açılamazsa Apple Music'in 30 saniyelik önizlemelerinden çalar
 
 Fotoğraflar kişiseldir, izinsiz kullanılamaz.

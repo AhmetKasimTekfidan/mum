@@ -16,15 +16,18 @@ export const MEKTUP = {
   sonNot: '17. yaşın kutlu olsun kardeşim',
 };
 
-// Şarkıların Apple Music'teki 30 saniyelik resmi önizlemeleri. nakarat: pastanın yanında önizlemenin kaçıncı saniyesine atlansın (en hareketli yer).
+// video: YouTube'daki resmi kaydın kimliği. nakarat: pastanın yanında şarkının kaçıncı saniyesine atlansın.
+// onizleme: YouTube açılamazsa çalan 30 saniyelik resmi Apple Music önizlemesi.
 export const SARKILAR = {
   huzun: {
     ad: 'Sezen Aksu, Bir Zamanlar Deli Gönlüm', baglanti: 'https://music.apple.com/tr/album/bir-zamanlar-deli-g%C3%B6nl%C3%BCm/1834674042?i=1834674221',
-    ses: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5d/27/22/5d27226b-6700-c817-ebe0-ef8b974b5218/mzaf_16430603388793911248.plus.aac.p.m4a',
+    video: 'lp_w2890n7Q', basla: 0,
+    onizleme: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5d/27/22/5d27226b-6700-c817-ebe0-ef8b974b5218/mzaf_16430603388793911248.plus.aac.p.m4a',
   },
   nese: {
-    ad: 'Demet Akalın, Evli, Mutlu, Çocuklu', baglanti: 'https://music.apple.com/tr/album/evli-mutlu-%C3%A7ocuklu/1798723958?i=1798724207', nakarat: 13,
-    ses: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/29/a9/2729a926-bd89-ea9c-519a-26dc85fd784b/mzaf_14686926354877653238.plus.aac.p.m4a',
+    ad: 'Demet Akalın, Evli, Mutlu, Çocuklu', baglanti: 'https://music.apple.com/tr/album/evli-mutlu-%C3%A7ocuklu/1798723958?i=1798724207',
+    video: '4pnwmelLLTY', basla: 52, nakarat: 88,
+    onizleme: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/29/a9/2729a926-bd89-ea9c-519a-26dc85fd784b/mzaf_14686926354877653238.plus.aac.p.m4a',
   },
 };
 

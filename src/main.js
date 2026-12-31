@@ -35,7 +35,7 @@ function size() {
 addEventListener('resize', size);
 addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !input.touch) { input.touch = true; if (cubuk) pad(true); } audio.unlock(); }, true);
 addEventListener('keydown', () => audio.unlock(), true);
-ui.onSound = () => { save.sound = !save.sound; audio.setMuted(!save.sound); ui.sound(save.sound); sesKaydet(); };
+ui.onSound = () => { save.sound = !save.sound; audio.setMuted(!save.sound); muzik.sessiz(!save.sound); ui.sound(save.sound); sesKaydet(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio.ctx?.suspend(); else audio.ctx?.resume(); muzik.uyut(document.hidden); });
 
 // ---- koridor ----
@@ -99,9 +99,9 @@ function loop(t) {
 (async () => {
   ui.mode('yukle'); muzik.kur(); ui.sound(save.sound); audio.setMuted(!save.sound); ui.count(save.done.length);
   await Promise.race([Promise.all(['Caveat', 'Outfit'].map((f) => document.fonts.load(`600 30px ${f}`, 'ğüşıöçİĞ'))), wait(3000)]);
-  hub = renderer ? await createHub(renderer, { mobil }) : await (await import('./hub/duz.js')).createHub(gl); if (renderer) hub.seviye(sev); size(); await hub.isin?.(); isinma = 120; requestAnimationFrame(loop); document.getElementById('yukle').classList.add('git'); ui.mode('giris'); setTimeout(() => muzik.hazirla(), 2500); setTimeout(() => document.getElementById('yukle').remove(), 1400);
+  hub = renderer ? await createHub(renderer, { mobil }) : await (await import('./hub/duz.js')).createHub(gl); if (renderer) hub.seviye(sev); size(); await hub.isin?.(); isinma = 120; requestAnimationFrame(loop); document.getElementById('yukle').classList.add('git'); ui.mode('giris'); setTimeout(() => document.getElementById('yukle').remove(), 1400);
   const G = ui.layer('giris'); G.innerHTML = `<div><h1>Mum</h1><p>${KISI}, burası sisli bir boşluk. İçinde bizim fotoğraflar var. Büyüklerin içinde de birer mum.</p><div class="sira"><button type="button" class="btn">Yürümeye başla</button></div><small>${input.touch ? 'Yürü: sol altta parmağını sürükle. Etrafa bak: ekranın sağ tarafında sürükle.' : 'Yürü: ok tuşları ya da WASD. Koş: Shift. Bak: E.'} Kulaklık iyi olur.</small></div>`;
-  G.querySelector('button').onclick = () => { audio.unlock(); muzik.basla(); G.classList.add('git'); setTimeout(() => G.remove(), 900); hub.start(); toHub(); input.reset(); };
+  G.querySelector('button').onclick = () => { audio.unlock(); muzik.sessiz(!save.sound); muzik.basla(); G.classList.add('git'); setTimeout(() => G.remove(), 900); hub.start(); toHub(); input.reset(); };
 })();
 
 if (import.meta.env.DEV) window.__mum = { get hub() { return hub; }, save, ceremony, renderer, muzik, get sev() { return sev; }, seviye(n) { sev = n; size(); hub.seviye(n); isinma = 1e9; } };
