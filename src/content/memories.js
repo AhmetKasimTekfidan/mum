@@ -26,7 +26,7 @@ export const SARKILAR = {
   },
   nese: {
     ad: 'Demet Akalın, Evli, Mutlu, Çocuklu', baglanti: 'https://music.apple.com/tr/album/evli-mutlu-%C3%A7ocuklu/1798723958?i=1798724207',
-    video: '4pnwmelLLTY', basla: 52, nakarat: 88,
+    video: '4pnwmelLLTY', basla: 88, nakarat: 88,
     onizleme: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/29/a9/2729a926-bd89-ea9c-519a-26dc85fd784b/mzaf_14686926354877653238.plus.aac.p.m4a',
   },
 };

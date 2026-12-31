@@ -12,7 +12,8 @@ let basladi = false, parca = 'huzun', nak = false, zorla = null, sonT = 0, gizli
 
 function ytAc(ad, sn) { calan = ad; sonV = -1; basT = performance.now(); P.setVolume(0); P.loadVideoById({ videoId: SARKILAR[ad].video, startSeconds: sn ?? kaldi[ad] ?? SARKILAR[ad].basla }); }
 const ytSes = (v) => { v = Math.round(v * 100); if (v !== sonV) { sonV = v; P.setVolume(v); } };
-const ytCaliyor = () => { const s = P?.getPlayerState?.(); return s === 1 || s === 3; };
+// Şarkıdan önceki reklamda durum -1 kalır ama süre ilerler; o da "çalıyor" sayılır
+let ilT = 0, ilS = -1; const ytCaliyor = () => { const s = P?.getPlayerState?.(), n = P?.getCurrentTime?.() ?? 0; if (Math.abs(n - ilS) > 0.05) { ilS = n; ilT = performance.now(); } return s === 1 || s === 3 || (s === -1 && performance.now() - ilT < 2500); };
 // YouTube çalıyorsa ya da yeni başlatıldıysa asıl kaynak odur; değilse yedek
 const ytVar = () => hazir && !bozuk && (ytCaliyor() || performance.now() - basT < 4500);
 const yedek = (ad) => { const el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'none'; el.loop = true; el.src = SARKILAR[ad].onizleme; return { ad, el, g: null, v: 0 }; };
@@ -40,8 +41,8 @@ export const muzik = {
     const yt = ytVar();
     if (hazir && !bozuk) {
       if (calan !== parca && zorla !== 'sus') { if (calan === 'huzun') kaldi.huzun = P.getCurrentTime?.(); sure = 2500; ytAc(parca); }
-      if (parca === 'nese' && d < 5.6 && !nak && !zorla) { nak = true; const n = P.getCurrentTime?.() ?? 0, N = SARKILAR.nese.nakarat; if (n < N - 1 || n > N + 24) { sure = 700; ytAc('nese', N); } } if (d > 13) nak = false;
-      if (zorla === 'sus' && seviye < 0.02 && ytCaliyor()) P.pauseVideo(); if (yt) ytSes(seviye * kis((t - basT) / sure)); if (!yt && !zorla) kut.classList.add('bekle');
+      if (parca === 'nese' && d < 5.6 && !nak && !zorla) { nak = true; const n = P.getCurrentTime?.() ?? 0, N = SARKILAR.nese.nakarat; if (P.getPlayerState?.() === 1 && n > N + 24) P.seekTo(N, true); } if (d > 13) nak = false;
+      if (zorla === 'sus' && seviye < 0.02 && ytCaliyor()) P.pauseVideo(); if (yt) ytSes(seviye * kis((t - basT) / sure)); if (yt) kut.classList.remove('bekle'); else if (!zorla) kut.classList.add('bekle');
     }
     let yedekAcik = false; for (const k of Object.values(K)) {
       const hd = !yt && k.ad === parca ? seviye : 0; k.v += (hd - k.v) * (1 - Math.exp(-3 * dt)); k.ac = hd > 0; if (k.ac && k.el.paused) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; k.el.play().catch(() => {}); } if (!k.ac && k.v < 0.004 && !k.el.paused) k.el.pause(); if (k.ac) yedekAcik = true;
