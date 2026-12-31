@@ -20,15 +20,15 @@ Mum, Doruk'un 17. yaşı için yapılmış bir hediye. Sisin içinde lise fotoğ
 ## Nasıl gezilir?
 
 <p align="center">
-  <img src="gorseller/yuru.gif" alt="Yürü: sisin içinde fotoğrafların arasından geç" width="400">
-  <img src="gorseller/yaklas.gif" alt="Yaklaş: hava fotoğrafa göre değişir" width="400"><br>
-  <img src="gorseller/gir.gif" alt="İçine gir: fotoğrafı üç boyutlu eğip çevir" width="400">
-  <img src="gorseller/pasta.gif" alt="Pastaya var: dileğini tut, mumları üfle" width="400">
+  <img src="gorseller/yuru.gif" alt="Yürü: sisin içinde fotoğrafların arasından geç" width="360">
+  <img src="gorseller/yaklas.gif" alt="Yaklaş: hava fotoğrafa göre değişir" width="360"><br>
+  <img src="gorseller/gir.gif" alt="İçine gir: fotoğrafı üç boyutlu eğip çevir" width="360">
+  <img src="gorseller/pasta.gif" alt="Pastaya var: dileğini tut, mumları üfle" width="360">
 </p>
 
 - **Mumlar:** 13 büyük fotoğrafın içinde birer mum var. Aldığın her mum pastaya eklenir.
 - **Küçük kareler:** 39 tanesinin de içine girilir. Mum vermezler, güldürürler.
-- **Baştan başlar:** Site her açılışta sıfırdan başlar, hiçbir şey kaydedilmez.
+- **Baştan başlar:** Site her açılışta sıfırdan başlar, ilerleme kaydedilmez.
 
 ## Kontroller
 
