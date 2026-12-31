@@ -7,11 +7,13 @@ const GECIS = 21; // pastaya kaç metre kala şarkı değişir
 const K = {}, not = document.createElement('a'); not.className = 'calan'; not.target = '_blank'; not.rel = 'noopener';
 let basladi = false, parca = 'huzun', nak = false, zorla = null, sonT = 0, gizli = false;
 const kis = (v) => Math.max(0, Math.min(1, v));
-function kanal(ad) { const s = SARKILAR[ad], el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'auto'; el.loop = true; el.src = s.ses; return { ad, s, el, g: null, v: 0, h: 0 }; }
+function kanal(ad) { const s = SARKILAR[ad], el = new Audio(); el.crossOrigin = 'anonymous'; el.preload = 'none'; el.loop = true; el.src = s.ses; return { ad, s, el, g: null, v: 0, h: 0 }; }
 function goster(ad) { if (not.dataset.p === ad) return; not.dataset.p = ad; not.href = SARKILAR[ad].baglanti; not.textContent = `♪ ${SARKILAR[ad].ad}`; not.title = "Apple Music'te dinle"; }
 
 export const muzik = {
   kur() { document.getElementById('ui').append(not); K.huzun = kanal('huzun'); K.nese = kanal('nese'); },
+  // Sahne hazır olunca ilk şarkı arkadan inmeye başlar (açılışı yavaşlatmasın diye daha önce değil)
+  hazirla() { if (!basladi) { K.huzun.el.preload = 'auto'; K.huzun.el.load(); } },
   // Kullanıcının ilk dokunuşunda çağrılır; telefonlar sesi ancak o zaman açtırır, bu yüzden iki şarkı da burada başlatılır
   basla() {
     if (basladi) return; basladi = true; const c = audio.ctx; for (const k of Object.values(K)) { if (c) { k.g = c.createGain(); k.g.gain.value = 0; c.createMediaElementSource(k.el).connect(k.g); k.g.connect(audio.cikis); } else k.el.volume = 0; const p = k.el.play(); if (k.ad === 'nese') p?.then(() => { if (parca !== 'nese') k.el.pause(); }).catch(() => {}); else p?.catch(() => {}); }

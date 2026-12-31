@@ -109,12 +109,20 @@ export async function createHub(renderer, { mobil = false } = {}) {
   function refresh() { const n = save.done.length; cs.forEach((c, k) => { c.visible = k < n; }); secs.forEach((s) => { s.done = isDone(s.i); s.candle.visible = s.done; if (s.done && !s.pal) { s.pal = insan({ tip: 'arkadas', atki: s.t.renk[0], ust: UK[s.i % UK.length], faz: s.i * 0.7 }); s.pal.rotation.y = -s.side * 0.9; scene.add(s.pal, s.pal.kuyruk); if (s.palP) s.pal.position.copy(s.palP); } if (s.pal) s.pal.visible = s.done; }); }
   layout(); refresh();
 
+  // Yükleme sırası: aynı anda en çok beş dosya, hep en yakındaki önce; fotoğraflar nesnelerden önce gelir
+  const sira = []; let inen = 0;
+  const uzakZ = (f) => Math.abs(f.g.position.z - H.z + 5);
+  function indir() {
+    while (inen < 5 && sira.length) { let k = 0, m = 1e9; sira.forEach((q, i) => { const u = uzakZ(q.f) + (q.n ? 11 : 0) + (q.f.big ? 0 : 1.5); if (u < m) { m = u; k = i; } }); const q = sira.splice(k, 1)[0]; inen++; const bit = () => { inen--; indir(); }; if (q.n) q.n.yukle().then(bit, bit); else fotoYukle(q.f).then(bit, () => { q.f.load = false; setTimeout(bit, 1200); }); }
+  }
+  const fotoYukle = (f) => loader.loadAsync(fotoURL(f.foto)).then((t) => { if (!f.load) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; f.tex = t; f.m.map.value = t; });
   function textures() {
-    for (const f of frames) {
+    let yeni = false; for (const f of frames) {
       const d = Math.abs(f.g.position.z - H.z + 6);
-      if (d < 36 && !f.load) { f.load = true; loader.load(fotoURL(f.foto), (t) => { if (!f.load) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; f.tex = t; f.m.map.value = t; }); for (const n of f.ns) n.yukle?.(); }
-      else if (d > 54 && f.tex) { f.tex.dispose(); f.tex = null; f.m.map.value = null; f.m.on.value = 0; f.load = false; }
+      if (d < 36 && !f.load) { f.load = yeni = true; sira.push({ f }); for (const n of f.ns) if (n.yukle && !n.sirada) { n.sirada = true; sira.push({ f, n }); } }
+      else if (d > 54 && f.load) { const i = sira.findIndex((q) => q.f === f && !q.n); if (i >= 0) sira.splice(i, 1); f.tex?.dispose(); f.tex = null; f.m.map.value = null; f.m.on.value = 0; f.load = false; }
     }
+    if (yeni) indir();
   }
   const uzak = (f, k) => Math.hypot(f.g.position.x + f.n.x * k - H.x, f.g.position.z + f.n.z * k - H.z);
   function nearest() { let best = null, bd = 9; for (const f of frames) { if (Math.abs(f.g.position.z - H.z) > 6) continue; const d = uzak(f, f.big ? 1.7 : 1.15) - (f.big ? 0.75 : 0); if (d < (f.big ? 2.2 : 1.6) && d < bd) { bd = d; best = f; } } if (H.z < SON + 5.4) best = { cake: true }; return best; }
