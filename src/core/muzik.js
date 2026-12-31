@@ -4,7 +4,7 @@
 import { audio } from './audio.js';
 import { SARKILAR } from '../content/memories.js';
 
-const GECIS = 21; // pastaya kaç metre kala şarkı değişir
+const GECIS = 33; // pastaya kaç metre kala şarkı değişir (erken: varsa reklam yolda, kısık sesle geçsin)
 const kis = (v) => Math.max(0, Math.min(1, v)), kut = document.createElement('div'), not = document.createElement('a'), K = {}, kaldi = {};
 kut.className = 'tv'; kut.innerHTML = '<div id="tv-ic"></div><p>Şarkı için ekrana dokun</p>'; not.className = 'calan'; not.target = '_blank'; not.rel = 'noopener';
 let P = null, hazir = false, bozuk = false, calan = null, basT = 0, sure = 2500, sonV = -1, sessizlik = false;
@@ -42,7 +42,7 @@ export const muzik = {
     if (hazir && !bozuk) {
       if (calan !== parca && zorla !== 'sus') { if (calan === 'huzun') kaldi.huzun = P.getCurrentTime?.(); sure = 2500; ytAc(parca); }
       if (parca === 'nese' && d < 5.6 && !nak && !zorla) { nak = true; const n = P.getCurrentTime?.() ?? 0, N = SARKILAR.nese.nakarat; if (P.getPlayerState?.() === 1 && n > N + 24) P.seekTo(N, true); } if (d > 13) nak = false;
-      if (zorla === 'sus' && seviye < 0.02 && ytCaliyor()) P.pauseVideo(); if (yt) ytSes(seviye * kis((t - basT) / sure)); if (yt) kut.classList.remove('bekle'); else if (!zorla) kut.classList.add('bekle');
+      if (zorla === 'sus' && seviye < 0.02 && P.getPlayerState?.() === 1) P.pauseVideo(); if (yt) ytSes(seviye * kis((t - basT) / sure)); if (yt) kut.classList.remove('bekle'); else if (!zorla) kut.classList.add('bekle');
     }
     let yedekAcik = false; for (const k of Object.values(K)) {
       const hd = !yt && k.ad === parca ? seviye : 0; k.v += (hd - k.v) * (1 - Math.exp(-3 * dt)); k.ac = hd > 0; if (k.ac && k.el.paused) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; k.el.play().catch(() => {}); } if (!k.ac && k.v < 0.004 && !k.el.paused) k.el.pause(); if (k.ac) yedekAcik = true;
@@ -50,7 +50,7 @@ export const muzik = {
     }
     if (yedekAcik) { not.href = SARKILAR[parca].baglanti; not.textContent = `♪ ${SARKILAR[parca].ad}`; } not.classList.toggle('acik', yedekAcik && !kut.classList.contains('acik'));
   },
-  sus() { zorla = 'sus'; }, coskuyla() { zorla = 'ac'; nak = true; parca = 'nese'; if (hazir && !bozuk) { sure = 700; ytAc('nese', SARKILAR.nese.nakarat); } }, serbest() { zorla = null; },
+  sus() { zorla = 'sus'; }, coskuyla() { zorla = 'ac'; nak = true; parca = 'nese'; if (!hazir || bozuk) return; sure = 700; if (calan === 'nese') { basT = performance.now(); const s = P.getPlayerState?.(); if (s === 1 || s === 2) P.seekTo(SARKILAR.nese.nakarat, true); P.playVideo(); } else ytAc('nese'); }, serbest() { zorla = null; },
   sessiz(s) { sessizlik = s; if (hazir) s ? P.mute() : P.unMute(); },
   uyut(u) { gizli = u; if (!basladi) return; if (u) { Object.values(K).forEach((k) => k.el.pause()); if (hazir && !bozuk) P.pauseVideo(); } else if (hazir && !bozuk && zorla !== 'sus') { basT = performance.now(); P.playVideo(); } },
   get durum() { return { parca, zorla, seviye: +seviye.toFixed(2), yt: { hazir, bozuk, calan, s: P?.getPlayerState?.(), t: +(P?.getCurrentTime?.() ?? 0).toFixed(1), v: P?.getVolume?.() }, yedek: Object.values(K).map((k) => `${k.ad} ${k.el.paused ? 'durdu' : 'calar'} ${k.v.toFixed(2)}`).join(', ') }; },

@@ -55,7 +55,9 @@ export async function createCevre(renderer, scene, cam, { mobil }) {
   vec3 V=normalize(cameraPosition-vW);float F=.04+.96*pow(1.-max(V.y,0.),3.6);vec2 u=vU.xy/vU.w+(k.ga-.5)*vec2(.05,.09)*(1.-w*.8);float s=.012*(1.15-w);vec3 r=texture2D(tDiffuse,u).rgb*.34+(texture2D(tDiffuse,u+vec2(0,s)).rgb+texture2D(tDiffuse,u-vec2(0,s)).rgb)*.21+(texture2D(tDiffuse,u+vec2(s*.7,s*2.2)).rgb+texture2D(tDiffuse,u-vec2(s*.7,s*2.2)).rgb)*.12;
   vec3 c=a*isik*(1.-w*.34);c=mix(c,r,clamp(F*(.42+w*.95)+w*.10,0.,.88)*yans);c=mix(c,fogColor,sisK(vW));gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
-  }` } }); zemin.rotation.x = -Math.PI / 2; zemin.renderOrder = -2; zemin.material.fog = true; zemin.material.depthWrite = false; zemin.frustumCulled = false; scene.add(zemin); const yansit = zemin.onBeforeRender;
+  }` } }); zemin.rotation.x = -Math.PI / 2; zemin.renderOrder = -2; zemin.material.fog = true; zemin.material.depthWrite = false; zemin.frustumCulled = false; scene.add(zemin);
+  // Yansıma ana çizimin içinde değil öncesinde alınır; iç içe olunca three her karede bütün malzemeleri yeniden hesaplıyor
+  const yansit = zemin.onBeforeRender; zemin.onBeforeRender = () => {};
   const zU2 = zemin.material.uniforms; zU2.dk.value = zU.dk.value; zU2.nz.value = gurultuDoku();
   const golM = new THREE.ShadowMaterial({ opacity: 0.42, color: '#0d0b14', depthWrite: false }); const gol = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), golM); gol.rotation.x = -Math.PI / 2; gol.position.y = 0.012; gol.receiveShadow = true; gol.renderOrder = 2; gol.layers.set(1); scene.add(gol);
 
@@ -108,9 +110,13 @@ export async function createCevre(renderer, scene, cam, { mobil }) {
       S.a = A; return H;
     },
     boyut(w, h, dpr) { S.w = w; S.h = h; const W = Math.round(w * dpr), Q = Math.round(h * dpr); [rt, b1, b2].forEach((q) => q?.dispose()); { rt = new THREE.WebGLRenderTarget(W, Q, { type: THREE.HalfFloatType, samples: S.sev > 2 ? 4 : S.sev > 0 ? 2 : 0 }); b1 = new THREE.WebGLRenderTarget(W >> 2, Q >> 2, { type: THREE.HalfFloatType }); b2 = b1.clone(); } pU.olc.value = Q / (2 * Math.tan(cam.fov * Math.PI / 360)); const y = S.sev > 2 ? 1 : 0.7; zemin.getRenderTarget().setSize(Math.max(2, Math.round(w * 0.55 * y)), Math.max(2, Math.round(h * 0.55 * y))); },
-    seviye(n) { S.sev = n; zemin.onBeforeRender = n > 0 ? yansit : () => {}; zU2.yans.value = n > 0 ? 1 : 0; pus.forEach((m) => { m.visible = n > 1; }); renderer.shadowMap.enabled = n > 0; gol.visible = n > 0; },
+    seviye(n) { S.sev = n; zU2.yans.value = n > 0 ? 1 : 0; pus.forEach((m) => { m.visible = n > 1; }); renderer.shadowMap.enabled = n > 0; gol.visible = n > 0; },
+    // Gölgelendiricileri gerçek çizim hedefiyle, arka planda derletir
+    derle(o) { const e = renderer.getRenderTarget(); renderer.setRenderTarget(rt); const s = renderer.compileAsync(o, cam, scene); renderer.setRenderTarget(e); return s; },
     render() {
-      renderer.setRenderTarget(rt); renderer.render(scene, cam); mS.uniforms.blm.value = S.sev > 0 ? 0.55 : 0; if (S.sev > 0) { mE.uniforms.a.value = rt.texture; ciz(mE, b1); for (const r of [1, 2.2]) { mB.uniforms.a.value = b1.texture; mB.uniforms.y.value.set(r / b1.width, 0); ciz(mB, b2); mB.uniforms.a.value = b2.texture; mB.uniforms.y.value.set(0, r / b1.height); ciz(mB, b1); } }
+      if (S.sev < 3) { S.cift = !S.cift; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = S.cift; } else renderer.shadowMap.autoUpdate = true;
+      scene.updateMatrixWorld(); cam.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; if (S.sev > 0) yansit.call(zemin, renderer, scene, cam);
+      renderer.setRenderTarget(rt); renderer.render(scene, cam); scene.matrixWorldAutoUpdate = true; mS.uniforms.blm.value = S.sev > 0 ? 0.55 : 0; if (S.sev > 0) { mE.uniforms.a.value = rt.texture; ciz(mE, b1); for (const r of [1, 2.2]) { mB.uniforms.a.value = b1.texture; mB.uniforms.y.value.set(r / b1.width, 0); ciz(mB, b2); mB.uniforms.a.value = b2.texture; mB.uniforms.y.value.set(0, r / b1.height); ciz(mB, b1); } }
       mS.uniforms.a.value = rt.texture; mS.uniforms.b.value = b1.texture; mS.uniforms.t.value = (S.t * 61) % 97; ciz(mS, null);
     },
   };

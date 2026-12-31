@@ -18,7 +18,7 @@ const N = TABLOLAR.length;
 const [adet, zaman] = (sessionStorage.getItem('mum-cokme') || '0,0').split(',').map(Number), cokme = Date.now() - zaman < 6e5 ? adet : 0;
 const mobil = matchMedia('(pointer: coarse)').matches; let renderer = null, sev = mobil ? 2 : 3; const PIKSEL = [0.6e6, 0.85e6, 1.3e6, 3.4e6];
 if (cokme < 2 && !new URLSearchParams(location.search).has('sade')) {
-  try { renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: false, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; } catch (e) { console.warn('3B açılamadı, düz görünüme geçiliyor:', e.message); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: false, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.debug.checkShaderErrors = import.meta.env.DEV && new URLSearchParams(location.search).has('hata'); } catch (e) { console.warn('3B açılamadı, düz görünüme geçiliyor:', e.message); }
 }
 if (renderer) gl.addEventListener('webglcontextlost', (e) => {
   e.preventDefault(); const t = setTimeout(() => { save.z = hub?.H.z ?? save.z; cokmeNotu(); sessionStorage.setItem('mum-cokme', `${cokme + 1},${Date.now()}`); location.reload(); }, 2500);
@@ -87,7 +87,7 @@ let last = 0, isinma = 0; const olcum = [];
 // Üç saniyelik ortanca kare süresi düşükse kaliteyi bir basamak indirir (anlık takılmalar sayılmaz)
 function ayarla(ms) {
   if (!renderer || ms > 250 || document.hidden) return; if (isinma > 0) { isinma--; return; } olcum.push(ms); if (olcum.length < 90) return;
-  const o = olcum.sort((a, b) => a - b)[45]; olcum.length = 0; if (o < 36 || !sev) return; sev--; isinma = 60; size(); hub.seviye(sev);
+  const o = olcum.sort((a, b) => a - b)[45]; olcum.length = 0; if (!sev || o < [0, 36, 27, 22][sev]) return; sev--; isinma = 60; size(); hub.seviye(sev);
 }
 let havaK = null;
 function loop(t) {

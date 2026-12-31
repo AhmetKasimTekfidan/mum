@@ -5,7 +5,7 @@ import { TABLOLAR, KARELER } from '../content/memories.js';
 import { SAHNE } from '../content/sahne.js';
 import { fotoURL } from '../content/foto.js';
 import { PROPS, gift, balloon } from './props.js';
-import { nesne, ahsapM, M, birlestir, katman } from './nesne.js';
+import { nesne, ahsapM, M, birlestir, katman, hazirlik, ornekler } from './nesne.js';
 import { createCevre, SIS, sisU, gurultuDoku } from './cevre.js';
 import { insan, karakterYukle } from './karakter.js';
 import { input } from '../core/input.js';
@@ -36,7 +36,7 @@ const fotoM = () => new THREE.ShaderMaterial({
   fog: true, uniforms: { ...sisU(), map: { value: null }, on: { value: 0 }, sat: { value: 0.25 }, isik: { value: 1 }, ton: { value: col('#fff') } },
   vertexShader: 'varying vec2 u;varying vec3 vW,vN;void main(){u=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader: `varying vec2 u;varying vec3 vW,vN;uniform sampler2D map;uniform float on,sat,isik;uniform vec3 ton;${SIS}
-  void main(){vec3 c=texture2D(map,u).rgb;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g*.85+.03),c,sat);c=mix(vec3(.035),c,on)*isik*mix(vec3(1.),ton,.22);vec3 V=normalize(cameraPosition-vW),R=reflect(-V,vN);float f=max(dot(V,vN),0.);
+  void main(){vec3 c=texture2D(map,vec2(u.x,1.-u.y)).rgb;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g*.85+.03),c,sat);c=mix(vec3(.035),c,on)*isik*mix(vec3(1.),ton,.22);vec3 V=normalize(cameraPosition-vW),R=reflect(-V,vN);float f=max(dot(V,vN),0.);
   float cam=smoothstep(.1,.5,sin(R.x*2.6+R.y*3.4+1.))*.018+pow(1.-f,4.)*.28;c+=fogColor*cam;gl_FragColor=vec4(mix(c,fogColor,sisK(vW)*mix(.94,.55,sat)),1.);
   #include <colorspace_fragment>
   }`,
@@ -57,7 +57,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
   const H = { x: 0, z: Math.min(2, save.z || 2), vx: 0, vz: 0, ry: Math.PI, wr: 0, sp: 0 };
 
   // ---- tablolar ----
-  const loader = new THREE.TextureLoader(), frames = [], secs = [], WOOD = ['#8a5f45', '#7a5440', '#9a7050'], altin = M('#b98f4a', 0.28, 1), siyah = M('#141318', 0.32), kagit = M('#e9e5dc', 0.9), mermer = M('#8f8c88', 0.72);
+  const loader = new THREE.ImageBitmapLoader(), frames = [], secs = [], WOOD = ['#8a5f45', '#7a5440', '#9a7050'], altin = M('#b98f4a', 0.28, 1), siyah = M('#141318', 0.32), kagit = M('#e9e5dc', 0.9), mermer = M('#8f8c88', 0.72);
   function frame(foto, W, Hh, big, i) {
     const g = new THREE.Group(), [pw, ph] = sizes[foto], k = Math.min(W / pw, Hh / ph), w = pw * k, h = ph * k; const c = fotoM(), p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), c); p.sabit = true; g.add(p); const ekle = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     if (big) { ekle(cerceve(w, h, PB), ahsapM(WOOD[i % 3], 0.42)); ekle(cerceve(w, h, PI2), altin); ekle(new THREE.BoxGeometry(w + 0.2, h + 0.2, 0.03), ahsapM('#5a4032', 0.8), 0, 0, -0.04); const yy = -h / 2; for (const s of [-1, 1]) { const l = ekle(new RoundedBoxGeometry(0.1, 0.95, 0.1, 2, 0.015), ahsapM(WOOD[i % 3], 0.5), s * w * 0.34, yy - 0.28, -0.1); l.rotation.x = 0.2; ekle(new RoundedBoxGeometry(0.12, 0.07, 0.72, 2, 0.015), ahsapM(WOOD[i % 3], 0.5), s * w * 0.34, yy - 0.6 + 0.02, -0.16); } ekle(new RoundedBoxGeometry(w * 0.68, 0.07, 0.05, 2, 0.012), ahsapM(WOOD[i % 3], 0.5), 0, yy - 0.42, -0.13); } else { const m = 0.075; const mw = w + m * 2, mh = h + m * 2; ekle(cerceve(w, h, [[0, 0.002], [m, 0.008]]), kagit); ekle(cerceve(mw, mh, PK), i % 2 ? siyah : ahsapM('#6d4b39', 0.4)); ekle(new THREE.BoxGeometry(mw, mh, 0.02), siyah, 0, 0, -0.02); }
@@ -115,15 +115,20 @@ export async function createHub(renderer, { mobil = false } = {}) {
   function indir() {
     while (inen < 5 && sira.length) { let k = 0, m = 1e9; sira.forEach((q, i) => { const u = uzakZ(q.f) + (q.n ? 11 : 0) + (q.f.big ? 0 : 1.5); if (u < m) { m = u; k = i; } }); const q = sira.splice(k, 1)[0]; inen++; const bit = () => { inen--; indir(); }; if (q.n) q.n.yukle().then(bit, bit); else fotoYukle(q.f).then(bit, () => { q.f.load = false; setTimeout(bit, 1200); }); }
   }
-  const fotoYukle = (f) => loader.loadAsync(fotoURL(f.foto)).then((t) => { if (!f.load) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; f.tex = t; f.m.map.value = t; });
+  // Ekran kartı işleri kare başına bir tane yapılır, böylece yürürken takılmaz
+  const isler = [], isEkle = (f) => new Promise((res) => isler.push(() => { f(); res(); }));
+  const fotoYukle = (f) => loader.loadAsync(fotoURL(f.foto)).then((b) => isEkle(() => { if (!f.load) { b.close?.(); return; } const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; renderer.initTexture(t); f.tex = t; f.m.map.value = t; }));
+  hazirlik.f = async (o) => { const T = new Set(); o.traverse((q) => { if (q.isMesh) for (const v of Object.values(q.material)) if (v?.isTexture) T.add(v); }); await cevre.derle(o); for (const t of T) await isEkle(() => renderer.initTexture(t)); };
   function textures() {
     let yeni = false; for (const f of frames) {
       const d = Math.abs(f.g.position.z - H.z + 6);
       if (d < 36 && !f.load) { f.load = yeni = true; sira.push({ f }); for (const n of f.ns) if (n.yukle && !n.sirada) { n.sirada = true; sira.push({ f, n }); } }
-      else if (d > 54 && f.load) { const i = sira.findIndex((q) => q.f === f && !q.n); if (i >= 0) sira.splice(i, 1); f.tex?.dispose(); f.tex = null; f.m.map.value = null; f.m.on.value = 0; f.load = false; }
+      else if (d > 54 && f.load) { const i = sira.findIndex((q) => q.f === f && !q.n); if (i >= 0) sira.splice(i, 1); f.tex?.image?.close?.(); f.tex?.dispose(); f.tex = null; f.m.map.value = null; f.m.on.value = 0; f.load = false; }
     }
     if (yeni) indir();
   }
+  // Uzaktaki nesneler sahneden çıkarılır; yalnız gizlemek yetmez, konumları yine hesaplanır
+  const koy = (o, v) => { o.visible = v; if (v !== !!o.parent) v ? scene.add(o) : scene.remove(o); };
   const uzak = (f, k) => Math.hypot(f.g.position.x + f.n.x * k - H.x, f.g.position.z + f.n.z * k - H.z);
   function nearest() { let best = null, bd = 9; for (const f of frames) { if (Math.abs(f.g.position.z - H.z) > 6) continue; const d = uzak(f, f.big ? 1.7 : 1.15) - (f.big ? 0.75 : 0); if (d < (f.big ? 2.2 : 1.6) && d < bd) { bd = d; best = f; } } if (H.z < SON + 5.4) best = { cake: true }; return best; }
 
@@ -151,7 +156,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
 
     girisMum.visible = H.z > -14; if (girisMum.visible) girisMum.tick(t);
     for (const s of secs) {
-      const dz = Math.abs(s.z - H.z), vis = s.z < H.z + 9 && dz < 44; s.sp.visible = vis; s.kalici.visible = vis && dz < 30; for (const n of s.kalici.children) n.visible = dz < (n.fr.big ? 30 : 17); s.props.visible = dz < 26; [s.big, ...s.small].forEach((f) => { f.g.visible = vis; if (f.kaide) f.kaide.visible = vis; }); s.candle.visible = s.done && vis; if (s.pal) s.pal.visible = s.done && vis && dz < 30; if (s.pal) s.pal.kuyruk.visible = false; if (!vis) { if (!s.done) s.rev = 0; continue; }
+      const dz = Math.abs(s.z - H.z), vis = s.z < H.z + 9 && dz < 44; s.sp.visible = vis; koy(s.kalici, vis && dz < 30); for (const n of s.kalici.children) n.visible = dz < (n.fr.big ? 30 : 17); koy(s.props, dz < 26); [s.big, ...s.small].forEach((f) => { koy(f.g, vis); if (f.kaide) koy(f.kaide, vis); }); s.candle.visible = s.done && vis; if (s.pal) s.pal.visible = s.done && vis && dz < 30; if (s.pal) s.pal.kuyruk.visible = false; if (!vis) { if (!s.done) s.rev = 0; continue; }
       const close = Math.max(0, 1 - Math.hypot(s.big.g.position.x - H.x, s.z - H.z) / 7.5), want = s.done ? 4.6 : close > 0 ? 1.1 + close * 3.4 : 0.5; s.rev = damp(s.rev, want, s.done ? 1.6 : 2.4, dt); s.sp.u.r.value = s.rev; s.sp.u.sat.value = damp(s.sp.u.sat.value, s.done ? 0.9 : 0.1 + close * 0.62, 2.5, dt); s.sp.u.isik.value.copy(A.yer);
       s.items.forEach((o, j) => { const on = s.done || close > 0.3; o.k = damp(o.k, on ? 1 : 0, 4 + j * 0.6, dt); o.visible = o.k > 0.02; const e = o.k; o.scale.setScalar(Math.max(0.001, e * (1 + Math.sin(e * Math.PI) * 0.3))); if (o.don) o.rotation.y += dt * o.don; if (o.sal) { o.rotation.z = Math.sin(t * 1.1 + o.sal) * 0.05; o.position.y = Math.sin(t * 0.9 + o.sal) * 0.06; } if (o.zil && close > 0.4) o.rotation.z = Math.sin(t * 40) * 0.02; if (o.canli && o.visible) { for (const q of o.canli.don) q.rotation.y += dt * q.don; if (o.canli.sal) o.canli.position.y = 1.25 + Math.sin(t * 1.3) * 0.08; } });
       if (dz < 24) for (const n of s.kalici.children) { for (const o of n.don) o.rotation.y += dt * o.don; if (n.sal) { n.position.y = n.y0 + Math.sin(t * 0.8 + n.fr.id) * 0.02 * n.sal; n.rotation.z = Math.sin(t * 0.7 + n.fr.id * 2) * 0.05 * n.sal; } n.yanan?.forEach((q) => { q.material.opacity = 0.25 + Math.max(0, Math.sin(t * 2.4 + q.yan * 1.7)) * 0.5; }); if (n.isik?.titrer) n.isik.material.opacity = Math.sin(t * 31) * Math.sin(t * 7.3) > 0.55 ? 0.15 : 0.65; }
@@ -163,7 +168,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
     if (S.guests) S.guests.forEach((f, i) => { f.guncelle(dt, t, { dans: S.party, kolSalla: S.party ? 0 : i % 3 ? 0 : 1, bakY: 0.2 }); });
     if (conf.visible) { cf.forEach((c, i) => { c.vy = Math.max(-1.3, c.vy - 5 * dt); c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.vx *= 0.985; c.vz *= 0.985; if (c.y < 0.03) c.y = S.party ? 6 + Math.random() * 3 : 0.03; tmp.position.set(c.x, c.y, c.z); tmp.rotation.set(t * 3 + i, t * 2 + i, i); tmp.updateMatrix(); conf.setMatrixAt(i, tmp.matrix); }); conf.instanceMatrix.needsUpdate = true; }
     smoke.forEach((s) => { s.t += dt; if (s.t < 2.4) { s.position.y += dt * 0.55; s.position.x += Math.sin(s.t * 4) * dt * 0.1; s.scale.setScalar(0.2 + s.t * 0.4); s.material.opacity = 0.3 * (1 - s.t / 2.4); } else s.material.opacity = 0; });
-    camera(dt); textures();
+    camera(dt); textures(); isler.shift()?.();
   }
 
   function camera(dt) {
@@ -176,7 +181,7 @@ export async function createHub(renderer, { mobil = false } = {}) {
       p = V(H.x * 0.9 + Math.sin(y) * S.R + (f || dar ? 0 : 0.45), f?.cake ? 2.35 : f?.big ? 1.85 : 1.72, H.z + Math.cos(y) * S.R); l = V(H.x * 0.9 - Math.sin(y) * 2.6, f?.cake ? 1.55 : 1.3, H.z - Math.cos(y) * 2.6);
       if (f?.g) {
         // kahraman kenarda, fotoğraf ortada kalsın
-        const c = f.g.position, dx = H.x - c.x, dz = H.z - c.z, u = Math.hypot(dx, dz) || 1, a = dx / u, b = dz / u; let sx = b, sz = -a; if (sx * c.x > 0) { sx = -sx; sz = -sz; } const yn = f.big ? (dar ? 0.75 : 1.5) : dar ? 0.92 : 1.0, gr = f.big ? Math.max(2.3, (dar ? 8.2 : 7) - u) : Math.max(1.7, (dar ? 5.2 : 4.5) - u);
+        const c = f.g.position, dx = H.x - c.x, dz = H.z - c.z, u = Math.hypot(dx, dz) || 1, a = dx / u, b = dz / u; let sx = b, sz = -a; if (sx * c.x > 0) { sx = -sx; sz = -sz; } const yn = f.big ? (dar ? 0.75 : 1.5) : dar ? 0.98 : 1.45, gr = f.big ? Math.max(2.3, (dar ? 8.2 : 7) - u) : Math.max(1.7, (dar ? 5.2 : 4.5) - u);
         p.set(H.x + a * gr + sx * yn, f.big ? 1.8 : 1.62, H.z + b * gr + sz * yn); l.set(c.x + a * 0.6 + sx * (dar ? 0 : 0.12), c.y - (dar ? (f.big ? 1.05 : 0.62) : f.big ? 0.3 : 0.3), c.z + b * 0.6 + sz * (dar ? 0 : 0.12)); k = 1.9;
         const dn = S.off * 0.55, cs2 = Math.cos(dn), sn = Math.sin(dn), qx = p.x - c.x, qz = p.z - c.z; p.x = c.x + qx * cs2 + qz * sn; p.z = c.z + qz * cs2 - qx * sn;
       } else if (f?.cake && dar) l.y = 0.45;
@@ -189,7 +194,11 @@ export async function createHub(renderer, { mobil = false } = {}) {
 
   return {
     S, H, secs, frames, SON, cevre, update, refresh, render: () => cevre.render(), get hava() { return S.hava; },
-    async isin() { await renderer.compileAsync(scene, cam); },
+    // Açılışta her şey bir kez görünmeden çizilir: gölgelendiriciler ve geometriler yürüyüş başlamadan hazır olur
+    async isin() {
+      const o = ornekler(), geri = []; o.position.set(0, -1, -4); scene.add(o); scene.traverse((q) => { geri.push([q, q.visible, q.frustumCulled]); q.visible = true; q.frustumCulled = false; });
+      await cevre.derle(scene); cevre.render(); geri.forEach(([q, v, f]) => { q.visible = v; q.frustumCulled = f; }); scene.remove(o);
+    },
     resize(w, h) { cam.aspect = w / h; layout(); cevre.boyut(w, h, renderer.getPixelRatio()); }, seviye(n) { cevre.seviye(n); if (cevre.S.w) cevre.boyut(cevre.S.w, cevre.S.h, renderer.getPixelRatio()); },
     start() { S.mode = 'yuru'; H.ry = Math.PI; first = false; }, get focus() { return S.mode === 'yuru' ? S.focus : null; },
     dive(f, out = false) {
